@@ -14,8 +14,9 @@ function check(tag){
  els.forEach(function(e){
   var r=e.getBoundingClientRect();if(!r.width&&!r.height)return;var cs=w.getComputedStyle(e);if(cs.visibility==='hidden'||cs.display==='none')return;
   if(e.closest('.x-nav'))return;
-  if(r.right>vw+1||r.left<-1){if(!e.parentElement||!/(auto|scroll|hidden|clip)/.test(w.getComputedStyle(e.parentElement).overflowX)||e.parentElement===pg)out.push('OUT '+Math.round(r.left)+'..'+Math.round(r.right)+' '+desc(e))}
-  if(e.scrollWidth>e.clientWidth+1&&e.clientWidth>0&&!/^(IMG|CANVAS|VIDEO|svg|path|INPUT)$/.test(e.tagName)){out.push('CLIPX('+cs.overflowX+'/'+cs.textOverflow+') '+e.scrollWidth+'>'+e.clientWidth+' '+desc(e))}
+  var sc=null,a=e.parentElement;while(a&&a!==pg){var ox=w.getComputedStyle(a).overflowX;if(/(auto|scroll)/.test(ox)){sc=a;break}a=a.parentElement}if(sc)return;
+  if(r.right>vw+1||r.left<-1){out.push('OUT '+Math.round(r.left)+'..'+Math.round(r.right)+' '+desc(e))}
+  if(e.scrollWidth>e.clientWidth+1&&e.clientWidth>0&&!/(auto|scroll)/.test(cs.overflowX)&&!/^(IMG|CANVAS|VIDEO|svg|path|INPUT)$/.test(e.tagName)){out.push('CLIPX('+cs.overflowX+'/'+cs.textOverflow+') '+e.scrollWidth+'>'+e.clientWidth+' '+desc(e))}
   if(e.scrollHeight>e.clientHeight+1&&e.clientHeight>0&&/(hidden|clip)/.test(cs.overflowY)&&!/^(IMG|CANVAS|VIDEO)$/.test(e.tagName))out.push('CLIPY '+e.scrollHeight+'>'+e.clientHeight+' '+desc(e));
   if(e.tagName==='IMG'&&e.naturalWidth){var a=e.naturalWidth/e.naturalHeight,b=r.width/r.height;if(Math.abs(a-b)/a>0.03)out.push('IMGRATIO('+cs.objectFit+') nat '+a.toFixed(2)+' box '+b.toFixed(2)+' '+Math.round(r.width)+'x'+Math.round(r.height)+' '+desc(e))}
   if(e.tagName==='IMG'&&!e.complete)out.push('IMG not loaded '+desc(e));
@@ -25,7 +26,7 @@ function check(tag){
 }
 function fit(){var d=f.contentDocument;f.style.height=Math.max(H,d.documentElement.scrollHeight)+'px'}
 f.onload=async function(){
- var d=f.contentDocument,w=f.contentWindow;await sleep(400);
+ var d=f.contentDocument,w=f.contentWindow;var st=d.createElement('style');st.textContent='html{scrollbar-width:none}html::-webkit-scrollbar{display:none}';d.head.appendChild(st);await sleep(400);
  if(NM){var i=d.getElementById('f-name');i.value=NM;i.dispatchEvent(new Event('input'))}
  if(TY&&w.QA)w.QA.force(TY);
  if(S==='test'){w.location.hash='#start';await sleep(300);d.getElementById('f-go').click();await sleep(400);
