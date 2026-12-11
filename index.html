@@ -857,7 +857,8 @@ function renderQ(){
  q[2].forEach(function(op,k){var b=document.createElement('button');b.className='t-opt';b.textContent=op[0];b.onclick=function(){b.classList.add('sel');setTimeout(function(){st.ans[st.i]=k;st.i++;if(st.i>=Q.length){$('#t-bar').style.width='100%';go('result')}else renderQ()},180)};o.appendChild(b)});
 }
 function demo(){st.ans=Q.map(function(q){return Math.floor(Math.random()*q[2].length)});st.i=Q.length}
-function score(){var s={};ORDER.forEach(function(k){s[k]=0});st.ans.forEach(function(a,qi){var w=Q[qi][2][a][1];for(var k in w)s[k]+=w[k]});var r=ORDER.slice().sort(function(a,b){return s[b]-s[a]||ORDER.indexOf(a)-ORDER.indexOf(b)});return r}
+var FORCE=null;if(/[?&]qa(&|$)/.test(location.search))window.QA={force:function(k){FORCE=k},T:T};
+function score(){if(FORCE)return [FORCE].concat(ORDER.filter(function(x){return x!==FORCE}));var s={};ORDER.forEach(function(k){s[k]=0});st.ans.forEach(function(a,qi){var w=Q[qi][2][a][1];for(var k in w)s[k]+=w[k]});var r=ORDER.slice().sort(function(a,b){return s[b]-s[a]||ORDER.indexOf(a)-ORDER.indexOf(b)});return r}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function showResult(){
  var r=score(),k=r[0],t=T[k],t2=T[r[1]];st.key=k;
