@@ -228,6 +228,8 @@ a{color:inherit;text-decoration:none;cursor:pointer}
 .m-form td{padding:8px 10px;border-bottom:1px solid #ddd}
 .m-form input{width:100%;border:1px solid #c9c9c9;border-radius:2px;padding:9px 10px;font:inherit;font-size:16px}
 .m-form input:focus{outline:2px solid #0b6fd8;outline-offset:-1px}
+.m-form input.bad{border-color:#d93025;outline-color:#d93025}
+.f-err{margin:6px 0 0;color:#d93025;font-size:12.5px}
 .f-seg{display:flex}.f-seg button{flex:1;border:1px solid #c9c9c9;background:#fff;padding:8px 0;font-size:13px;color:#444;margin-left:-1px}.f-seg button:first-child{margin-left:0}
 .f-seg button.on{background:#0b2f6b;border-color:#0b2f6b;color:#fff;position:relative}
 .m-box{border:1px solid #ddd;background:#fafafa;padding:12px 14px;margin-top:16px}.m-box .t{font-size:13px;font-weight:700;margin-bottom:4px}
@@ -706,7 +708,7 @@ i.em.lg{display:inline-block;flex:none;width:30px;height:30px}
  <div class="m-wrap">
   <p class="m-p">초대권에 들어갈 정보를 입력한 뒤 12개 문항에 답해 주세요. 약 1분이 걸립니다.</p>
   <table class="m-form">
-   <tr><th><label for="f-name">이름</label></th><td><input id="f-name" maxlength="10" placeholder="예: 김선문" autocomplete="off"></td></tr>
+   <tr><th><label for="f-name">이름</label></th><td><input id="f-name" maxlength="10" placeholder="예: 김선문" autocomplete="off" aria-describedby="f-name-err"><p class="f-err" id="f-name-err" role="alert" hidden>이름을 입력해 주세요.</p></td></tr>
    <tr><th>학년</th><td><div class="f-seg" id="f-grade"><button data-v="고1">고1</button><button data-v="고2">고2</button><button data-v="고3" class="on">고3</button><button data-v="N수">N수</button></div></td></tr>
   </table>
   <div class="m-box"><p class="t">안내</p><ul class="m-note">
@@ -859,9 +861,9 @@ document.getElementById('app').addEventListener('keydown',function(e){if(e.key==
  function run(){clearInterval(tm);tm=setInterval(function(){if($('#pg-portal').classList.contains('on'))show(cur+1)},4000)}
  tr.addEventListener('pointerdown',run);var pv=$('#g-prev'),nx=$('#g-next');if(pv)pv.onclick=function(){show(cur-1);run()};if(nx)nx.onclick=function(){show(cur+1);run()};run()})();
 $('#f-grade').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;st.grade=b.dataset.v;this.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)})});
-$('#f-go').addEventListener('click',function(){st.name=($('#f-name').value||'').trim();st.ans=[];st.i=0;go('test')});
+$('#f-go').addEventListener('click',function(){var f=$('#f-name');st.name=(f.value||'').trim();if(!st.name){f.classList.add('bad');f.setAttribute('aria-invalid','true');$('#f-name-err').hidden=false;f.focus();return}st.ans=[];st.i=0;go('test')});
 $('#f-name').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('#f-go').click()}});
-$('#f-name').addEventListener('input',function(){st.name=(this.value||'').trim();if(st.key&&$('#pg-result').classList.contains('on')){$('#r-lb').textContent=(st.name||'방문자')+' 님의 결과';ready.then(makeTicket);ready.then(makeShare)}});
+$('#f-name').addEventListener('input',function(){st.name=(this.value||'').trim();if(st.name){this.classList.remove('bad');this.removeAttribute('aria-invalid');$('#f-name-err').hidden=true}if(st.key&&$('#pg-result').classList.contains('on')){$('#r-lb').textContent=(st.name||'방문자')+' 님의 결과';ready.then(makeTicket);ready.then(makeShare)}});
 $('#t-back').addEventListener('click',function(){if(st.i===0){go('start');return}st.i--;st.ans.pop();renderQ()});
 function renderQ(){
  var q=Q[st.i];$('#t-bar').style.width=(st.i/Q.length*100)+'%';
